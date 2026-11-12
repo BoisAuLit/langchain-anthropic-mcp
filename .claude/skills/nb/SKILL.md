@@ -6,7 +6,7 @@ description: 生成一个全新的 Jupyter notebook (.ipynb),遵循本仓库已�
 # `/nb` — 中文暗色教学 notebook 生成器
 
 > 本 skill 输出一份 `.ipynb` 文件,严格遵循本仓库的「**冷调暗色 + 色块语义 + 中文教学**」既定风格。
-> 用户主要在 deep-agents-from-scratch 课程下使用,但本 skill 适用于本仓库任何课程子目录。
+> 本 skill 适用于本仓库任何课程子目录。
 
 ---
 
@@ -264,7 +264,7 @@ some_code(<span style="background:#3d3414; color:#fde047; padding:0 2px;">highli
 ## 💬 给用户的追问模板(若信息不全)
 
 ```
-我要在哪个目录创建?(默认: course-deep-agents-⏬👤/deep-agents-from-scratch/notebooks/)
+我要在哪个目录创建?(默认: 当前打开的 notebook 所在目录)
 文件名想叫什么?(我可以按 N_X_⭐️_主题 自动起名,你提供「N」和「主题」即可)
 篇幅:短(~3 cells)/ 标准(~6-8 cells)/ 长(10+ cells)?
 ```

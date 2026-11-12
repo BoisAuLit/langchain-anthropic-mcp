@@ -40,8 +40,7 @@
   "python-envs.workspaceSearchPaths": [
     ".venv",
     "*/.venv",
-    "langchain-academy/deep-agents-new/python/.venv",
-    "langchain-academy/deep-research/.venv",
+    "langchain-academy/deep-agents-new_(1)/python/.venv",
     "langchain-academy/ambiant-agents/.venv",
     "langchain-academy/langraph_(1)/.venv"
   ],

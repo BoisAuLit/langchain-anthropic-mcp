@@ -1,0 +1,93 @@
+{
+ "nbformat": 4,
+ "nbformat_minor": 5,
+ "metadata": {
+  "jupytext": {
+   "main_language": "bash",
+   "notebook_metadata_filter": "-all",
+   "cell_metadata_filter": "-all",
+   "text_representation": {
+    "extension": ".md",
+    "format_name": "markdown"
+   }
+  }
+ },
+ "cells": [
+  {
+   "id": "d4c30d99",
+   "cell_type": "markdown",
+   "source": "# Northwind Apparel agent\n\n`apparel-shop-agent` is an educational, database-backed support agent for Northwind Apparel. It models a 20-product clothing catalog where an assistant can search products, check inventory, reserve items, create carts, apply coupons, look up existing orders, read shipment tracking, check return policy, and create exchange requests.\n\n## Architecture\n\n```text\nCLI or notebook\n  |\n  v\nAgent factory\n  |-----------------------------|\n  v                             v\nDeterministicAgent          LLMAgent + Anthropic Messages API\n  |                             |\n  |                             v\n  |                         Tool loop\n  |                             |\n  v                             v\nTool registry ------------> Python tools\n                                |\n                                v\n                         ApparelRepository\n                                |\n                                v\n                         SQLite database\n```\n\nThe repository seeds SQL tables for the Northwind Apparel catalog, product sizes, inventory, orders, order items, tracking events, coupons, reservations, carts, and exchange requests. SQLite is used for the lab runtime because it needs no external service, while the schema and repository boundary mirror the same pattern you would use with MySQL.\n\nExact transcript test prompts are also stored in `data/transcript_test_cases.json`. `LLMAgent` checks that file before making a model call: matching prompts return deterministic fixture outputs, while all other prompts call Claude normally.\n\n## Setup",
+   "metadata": {}
+  },
+  {
+   "id": "af9d2e69",
+   "cell_type": "code",
+   "metadata": {},
+   "execution_count": null,
+   "source": "python -m venv .venv\nsource .venv/bin/activate\npip install -e \".[dev]\"",
+   "outputs": []
+  },
+  {
+   "id": "5d313e47",
+   "cell_type": "markdown",
+   "source": "`ANTHROPIC_API_KEY` is required only for LLM mode. Scripted deterministic mode and tests do not perform network calls.\n\n## Run The Demo\n\nScripted deterministic mode:",
+   "metadata": {}
+  },
+  {
+   "id": "134ca95c",
+   "cell_type": "code",
+   "metadata": {},
+   "execution_count": null,
+   "source": "python -m apparel_agent.main --deterministic",
+   "outputs": []
+  },
+  {
+   "id": "0885b310",
+   "cell_type": "markdown",
+   "source": "LLM mode:",
+   "metadata": {}
+  },
+  {
+   "id": "537f690c",
+   "cell_type": "code",
+   "metadata": {},
+   "execution_count": null,
+   "source": "export ANTHROPIC_API_KEY=\"...\"\npython -m apparel_agent.main",
+   "outputs": []
+  },
+  {
+   "id": "79d8946c",
+   "cell_type": "markdown",
+   "source": "Run one custom prompt:",
+   "metadata": {}
+  },
+  {
+   "id": "d9853551",
+   "cell_type": "code",
+   "metadata": {},
+   "execution_count": null,
+   "source": "python -m apparel_agent.main --prompt \"Where is order ORD-1002?\"",
+   "outputs": []
+  },
+  {
+   "id": "065f95fb",
+   "cell_type": "markdown",
+   "source": "## Tests",
+   "metadata": {}
+  },
+  {
+   "id": "848d62e3",
+   "cell_type": "code",
+   "metadata": {},
+   "execution_count": null,
+   "source": "pytest",
+   "outputs": []
+  },
+  {
+   "id": "8dd63e65",
+   "cell_type": "markdown",
+   "source": "## Package Layout\n\n```text\nsrc/apparel_agent/\n  config.py\n  main.py\n  data/\n  tools/\n  agent/\n  llm/\n  observability/\n  scenarios/\n  schemas/\ntests/\n```\n",
+   "metadata": {}
+  }
+ ]
+}

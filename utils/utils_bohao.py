@@ -1,3 +1,4 @@
+import dataclasses
 import json
 from rich.console import Console
 from rich.theme import Theme
@@ -81,32 +82,48 @@ _custom_theme = Theme({
 _console = Console(theme=_custom_theme)
 
 
-def debug(obj, title="🧠 Debug"):
+def _to_data(obj):
+    """递归地把任意对象转成 JSON 能表示的 dict / list / 基本类型。"""
+    if obj is None or isinstance(obj, (str, int, float, bool)):
+        return obj
+    # NamedTuple（如 LangGraph 的 StateSnapshot）：要在 tuple 之前判断，否则会变成没有字段名的 list
+    if isinstance(obj, tuple) and hasattr(obj, "_asdict"):
+        return {k: _to_data(v) for k, v in obj._asdict().items()}
+    if isinstance(obj, dict):
+        return {str(k): _to_data(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple, set, frozenset)):
+        return [_to_data(v) for v in obj]
+    # Pydantic v2（LangChain 消息等）；v1 的 .dict() 作为后备
+    for method in ("model_dump", "dict"):
+        if hasattr(obj, method):
+            try:
+                return _to_data(getattr(obj, method)())
+            except Exception:
+                pass
+    if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
+        return _to_data(dataclasses.asdict(obj))
+    return str(obj)
+
+
+def debug(obj, title="🧠 Debug", width=None):
     """
-    Pretty print any object (Item, dict, state, etc.) in a readable JSON format.
+    Pretty print any object (Item, dict, state, StateSnapshot, message, etc.) in a readable JSON format.
 
     Args:
-        obj: Any object (Item, dict, list, etc.)
+        obj: Any object (Item, dict, list, NamedTuple, Pydantic model, etc.)
         title: Optional title for the output panel
+        width: Optional panel width in characters (default: rich's detected width)
     """
-
-    # 1. 优先用 .dict()
-    if hasattr(obj, "dict"):
-        try:
-            data = obj.dict()
-        except Exception:
-            data = str(obj)
-    # 2. 如果已经是 dict / list
-    elif isinstance(obj, (dict, list)):
-        data = obj
-    # 3. fallback
-    else:
-        data = str(obj)
+    json_view = JSON.from_data(_to_data(obj))
+    # rich 的 JSON 默认 no_wrap=True，超宽部分会被裁掉；改成折行显示
+    json_view.text.no_wrap = False
+    json_view.text.overflow = "fold"
 
     _console.print(
         Panel(
-            JSON.from_data(data),
+            json_view,
             title=title,
             border_style="cyan",
-        )
+        ),
+        width=width,
     )
